@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Devices</title>
+</head>
+<body style="background:#111; color:white; text-align:center;">
+
+    <h1>Devices</h1>
+    <div id="device-list" style="margin-top: 20px;">
+        <p>Searching for devices...</p>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        
+        socket.on("connect", () => {
+            console.log("Connected to server! Requesting hosts...");
+            socket.emit("viewer");
+        });
+        
+        socket.on("hosts_update", (hosts) => {
+            const listContainer = document.getElementById("device-list");
+            listContainer.innerHTML = "";
+            
+            if (hosts.length === 0) {
+                listContainer.innerHTML = "<p>No devices connected right now.</p>";
+                return;
+            }
+            
+            hosts.forEach(hostId => {
+                const btn = document.createElement("button");
+                btn.innerText = `Connect to ${hostId}`;
+                btn.style.margin = "10px";
+                btn.style.padding = "10px 20px";
+                btn.style.cursor = "pointer";
+                btn.onclick = () => {
+                    window.location.href = `view.html?host=${encodeURIComponent(hostId)}`;
+                };
+                listContainer.appendChild(btn);
+            });
+        });
+
+        socket.emit("viewer");
+    </script>
+
+</body>
+</html>
