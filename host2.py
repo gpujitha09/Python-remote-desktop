@@ -16,10 +16,18 @@ def connect():
     machine_name = socket.gethostname()
     sio.emit("host", {"id": machine_name})
 
+screen_width, screen_height = pyautogui.size()
+
 @sio.event
 def remote_control(data):
-    if data["type"] == "move":
-        pyautogui.moveTo(data["x"], data["y"])
+    if "x" in data and "y" in data:
+        real_x = int(data["x"] * screen_width)
+        real_y = int(data["y"] * screen_height)
+        
+        if data["type"] == "move":
+            pyautogui.moveTo(real_x, real_y, _pause=False)
+        elif data["type"] == "click":
+            pyautogui.click(real_x, real_y)
     elif data["type"] == "click":
         pyautogui.click()
 
